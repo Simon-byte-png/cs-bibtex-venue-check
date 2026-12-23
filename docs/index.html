@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cs-bibtex-venue-check — Offline BibTeX Syntax Fixer &amp; CS Top-Venue Checker</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">MIT Open Source · 100% Local in Browser</div>
+      <h1>cs-bibtex-venue-check</h1>
+      <p class="lead">Fix broken BibTeX syntax, deduplicate citation keys, extract missing arXiv eprints, and verify entries against 62 canonical CS &amp; AI conferences and journals. Zero server uploads.</p>
+    </header>
+
+    <section class="grid">
+      <div class="pane">
+        <div class="bar">
+          <h2><label for="bib-in">Paste BibTeX</label></h2>
+          <div class="actions">
+            <button type="button" id="btn-sample" class="btn ghost">Load sample</button>
+            <button type="button" id="btn-clear" class="btn ghost">Clear</button>
+            <button type="button" id="btn-check" class="btn primary">Check &amp; Fix</button>
+          </div>
+        </div>
+        <textarea id="bib-in" rows="14" spellcheck="false" placeholder="@inproceedings{asai2024selfrag, ...}"></textarea>
+        <div id="bib-status" class="status" role="status" aria-live="polite">Ready. Runs 100% locally.</div>
+      </div>
+
+      <div class="pane">
+        <div class="bar">
+          <h2>Cleaned BibTeX</h2>
+          <div class="actions">
+            <button type="button" id="btn-copy" class="btn primary">Copy</button>
+            <button type="button" id="btn-dl" class="btn ghost">Download .bib</button>
+          </div>
+        </div>
+        <div id="bib-stats" class="stats"></div>
+        <ul id="bib-issues" class="issues"></ul>
+        <pre id="bib-out">% Paste BibTeX on the left to inspect and format.</pre>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Cite key &amp; title</th><th>Venue</th><th>Status</th></tr>
+        </thead>
+        <tbody id="bib-rows">
+          <tr><td colspan="3" class="empty">Paste entries or click Load sample to check venues.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="foot">
+      <span>MIT License · <a href="https://github.com/Simon-byte-png/cs-bibtex-venue-check">GitHub Repository</a></span>
+      <span>Hosted online at <a href="https://vellum.samuelzhu.xyz/tools/bibtex-venue-check">Vellum BibTeX Checker</a> · <a href="https://vellum.samuelzhu.xyz/guides">60 Free CS &amp; AI Field Guides</a></span>
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

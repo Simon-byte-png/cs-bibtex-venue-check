@@ -1,0 +1,53 @@
+{
+  "name": "cs-bibtex-venue-check",
+  "version": "1.0.0",
+  "description": "Zero-dependency BibTeX syntax fixer and 62-venue Computer Science & AI top-venue checker (CLI, ESM library, and offline browser UI).",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./venues": "./src/venues.js"
+  },
+  "bin": {
+    "cs-bibtex-venue-check": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "docs/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "bibtex",
+    "latex",
+    "bibliography",
+    "academic",
+    "computer-science",
+    "ai",
+    "dblp",
+    "arxiv",
+    "neurips",
+    "iclr",
+    "icml",
+    "acl",
+    "cvpr",
+    "linter"
+  ],
+  "author": "Xingyu Zhu <369852zxy@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Simon-byte-png/cs-bibtex-venue-check.git"
+  },
+  "homepage": "https://github.com/Simon-byte-png/cs-bibtex-venue-check#readme",
+  "bugs": {
+    "url": "https://github.com/Simon-byte-png/cs-bibtex-venue-check/issues"
+  }
+}
