@@ -13,8 +13,10 @@ import {
   parseBibtex,
   verifyVenue,
 } from '../src/index.js';
+import { buildVellumBridgeUrl, pickFlaggedSampleQuery } from '../docs/app.js';
 
-const CLI_PATH = resolve(import.meta.dirname, '../bin/cli.js');
+const ROOT_DIR = resolve(import.meta.dirname, '..');
+const CLI_PATH = resolve(ROOT_DIR, 'bin/cli.js');
 
 test('has at least 62 canonical CS/AI/Science venue matchers', () => {
   assert.ok(VENUE_MATCHERS.length >= 62, `expected >=62 venues, got ${VENUE_MATCHERS.length}`);
@@ -126,4 +128,92 @@ test('CLI supports --json, --fix --out, --strict, --list-venues, and stdin', () 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('CLI appends preprint replacement tip only to human-readable report when preprints or unverified entries exist', () => {
+  const expectedTip = 'Tip: Screen peer-reviewed replacements for preprints at https://vellum-app.samuelzhu.xyz/?utm_source=github_bibtex&utm_medium=cli&utm_campaign=preprint_replace#workspace';
+  const dir = mkdtempSync(join(tmpdir(), 'cs-bibtex-tip-test-'));
+  try {
+    const mixedFile = join(dir, 'mixed.bib');
+    const verifiedFile = join(dir, 'verified.bib');
+    const preprintOnlyFile = join(dir, 'preprint.bib');
+    const unverifiedOnlyFile = join(dir, 'unverified.bib');
+
+    writeFileSync(mixedFile, SAMPLE_BIBTEX, 'utf8');
+    writeFileSync(verifiedFile, `@inproceedings{asai2024selfrag,
+  title = {Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection},
+  booktitle = {ICLR},
+  year = {2024}
+}`, 'utf8');
+    writeFileSync(preprintOnlyFile, `@misc{eagle2024,
+  title = {EAGLE-2},
+  year = {2024},
+  eprint = {2406.16858},
+  archivePrefix = {arXiv}
+}`, 'utf8');
+    writeFileSync(unverifiedOnlyFile, `@inproceedings{workshop2025,
+  title = {Workshop Paper},
+  booktitle = {NeurIPS Workshop on Agents},
+  year = {2025}
+}`, 'utf8');
+
+    const mixedReport = execFileSync(process.execPath, [CLI_PATH, mixedFile], { encoding: 'utf8' });
+    assert.ok(mixedReport.includes(expectedTip), 'expected CLI tip on mixed input');
+
+    const preprintReport = execFileSync(process.execPath, [CLI_PATH, preprintOnlyFile], { encoding: 'utf8' });
+    assert.ok(preprintReport.includes(expectedTip), 'expected CLI tip on preprint-only input');
+
+    const unverifiedReport = execFileSync(process.execPath, [CLI_PATH, unverifiedOnlyFile], { encoding: 'utf8' });
+    assert.ok(unverifiedReport.includes(expectedTip), 'expected CLI tip on unverified-only input');
+
+    const verifiedReport = execFileSync(process.execPath, [CLI_PATH, verifiedFile], { encoding: 'utf8' });
+    assert.ok(!verifiedReport.includes(expectedTip), 'did not expect CLI tip when all entries are verified');
+
+    const jsonOut = execFileSync(process.execPath, [CLI_PATH, mixedFile, '--json'], { encoding: 'utf8' });
+    assert.ok(!jsonOut.includes(expectedTip), '--json output must not include CLI tip');
+    const parsedJson = JSON.parse(jsonOut);
+    assert.equal(parsedJson.stats.preprint, 1);
+    assert.equal(parsedJson.stats.unverified, 1);
+
+    const annOut = execFileSync(process.execPath, [CLI_PATH, mixedFile, '--github-annotations'], { encoding: 'utf8' });
+    assert.ok(!annOut.includes(expectedTip), '--github-annotations must not include CLI tip');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('docs/app.js, docs/index.html, and README.md carry safe UTM bridge with zero runtime dependencies', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'));
+  assert.equal(Object.keys(pkg.dependencies || {}).length, 0);
+
+  const rowHref = buildVellumBridgeUrl('EAGLE-2: Faster Inference & <script>alert(1)</script>', 'preprint_row');
+  assert.equal(
+    rowHref,
+    'https://vellum-app.samuelzhu.xyz/?q=EAGLE-2%3A%20Faster%20Inference%20%26%20%3Cscript%3Ealert(1)%3C%2Fscript%3E&autostart=1&utm_source=github_bibtex&utm_medium=gh_pages&utm_campaign=preprint_row#workspace'
+  );
+
+  const res = fixAndFormatBibtex(SAMPLE_BIBTEX);
+  const sampleQuery = pickFlaggedSampleQuery(res.entries);
+  assert.equal(sampleQuery, 'Preliminary Notes on Toy Agent Benchmarks');
+  const bannerHref = buildVellumBridgeUrl(sampleQuery, 'preprint_replace');
+  assert.equal(
+    bannerHref,
+    `https://vellum-app.samuelzhu.xyz/?q=${encodeURIComponent(sampleQuery)}&autostart=1&utm_source=github_bibtex&utm_medium=gh_pages&utm_campaign=preprint_replace#workspace`
+  );
+
+  const appSource = readFileSync(join(ROOT_DIR, 'docs/app.js'), 'utf8');
+  assert.ok(!appSource.includes('innerHTML'), 'docs/app.js should use safe DOM creation without innerHTML');
+  assert.ok(appSource.includes('Find peer-reviewed version →'));
+  assert.ok(appSource.includes('Screen peer-reviewed top-venue replacements on Vellum (15 free credits) →'));
+  assert.ok(appSource.includes('noopener noreferrer'));
+
+  const htmlSource = readFileSync(join(ROOT_DIR, 'docs/index.html'), 'utf8');
+  assert.ok(htmlSource.includes('https://vellum.samuelzhu.xyz/tools/bibtex-venue-check?utm_source=github_bibtex&utm_medium=gh_pages&utm_campaign=cs_bibtex_venue_check'));
+  assert.ok(htmlSource.includes('https://vellum.samuelzhu.xyz/guides?utm_source=github_bibtex&utm_medium=gh_pages&utm_campaign=cs_bibtex_venue_check'));
+  assert.ok(htmlSource.includes('id="bib-cta"'));
+
+  const readmeSource = readFileSync(join(ROOT_DIR, 'README.md'), 'utf8');
+  assert.ok(readmeSource.includes('https://vellum.samuelzhu.xyz/?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check'));
+  assert.ok(readmeSource.includes('https://vellum.samuelzhu.xyz/tools/bibtex-venue-check?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check'));
+  assert.ok(readmeSource.includes('https://vellum.samuelzhu.xyz/guides?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check'));
 });

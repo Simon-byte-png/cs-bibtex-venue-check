@@ -6,10 +6,19 @@ import {
   VENUE_MATCHERS,
   fixAndFormatBibtex,
   formatGithubAnnotations,
-  formatReportText,
+  formatReportText as formatBaseReportText,
 } from '../src/index.js';
 
 const VERSION = '1.0.0';
+const PREPRINT_TIP = 'Tip: Screen peer-reviewed replacements for preprints at https://vellum-app.samuelzhu.xyz/?utm_source=github_bibtex&utm_medium=cli&utm_campaign=preprint_replace#workspace';
+
+function formatReportText(result, filename = '') {
+  const base = formatBaseReportText(result, filename);
+  if (result?.stats && (result.stats.preprint > 0 || result.stats.unverified > 0)) {
+    return `${base}\n\n${PREPRINT_TIP}`;
+  }
+  return base;
+}
 
 function printHelp() {
   console.log(`cs-bibtex-venue-check v${VERSION}

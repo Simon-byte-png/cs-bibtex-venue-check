@@ -128,10 +128,10 @@ Open `docs/index.html` over any local static server (e.g. `python3 -m http.serve
 
 ## Origin & Hosted Web Version
 
-This tool was extracted and open-sourced under the MIT license from **[Vellum](https://vellum.samuelzhu.xyz/)**.
+This tool was extracted and open-sourced under the MIT license from **[Vellum](https://vellum.samuelzhu.xyz/?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check)**.
 
-- **Hosted zero-login web checker**: [vellum.samuelzhu.xyz/tools/bibtex-venue-check](https://vellum.samuelzhu.xyz/tools/bibtex-venue-check)
-- **60 free scientometric CS & AI Field Guides** (with ordered syllabi and BibTeX exports): [vellum.samuelzhu.xyz/guides](https://vellum.samuelzhu.xyz/guides)
+- **Hosted zero-login web checker**: [vellum.samuelzhu.xyz/tools/bibtex-venue-check](https://vellum.samuelzhu.xyz/tools/bibtex-venue-check?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check)
+- **60 free scientometric CS & AI Field Guides** (with ordered syllabi and BibTeX exports): [vellum.samuelzhu.xyz/guides](https://vellum.samuelzhu.xyz/guides?utm_source=github_bibtex&utm_medium=readme&utm_campaign=cs_bibtex_venue_check)
 
 ## License
 
